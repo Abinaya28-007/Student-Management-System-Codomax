@@ -10,6 +10,11 @@ const db = mysql.createPool({
   password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME,
   port: Number(process.env.DB_PORT) || 3306,
+
+  ssl: process.env.DB_SSL === "true"
+    ? { minVersion: "TLSv1.2" }
+    : undefined,
+
   waitForConnections: true,
   connectionLimit: 10,
   queueLimit: 0
@@ -18,11 +23,13 @@ const db = mysql.createPool({
 export const testConnection = async () => {
   try {
     const connection = await db.getConnection();
-    console.log("MySQL Database Connected Successfully!");
+
+    console.log("Database Connected Successfully!");
+
     connection.release();
   } catch (error) {
-    console.error("MySQL Connection Failed:", error.message);
-    process.exit(1);
+    console.error("Database Connection Failed:", error.message);
+    throw error;
   }
 };
 
